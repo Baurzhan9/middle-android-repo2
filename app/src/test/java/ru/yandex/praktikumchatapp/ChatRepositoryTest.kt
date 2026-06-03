@@ -4,12 +4,14 @@ import app.cash.turbine.test
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito.mock
@@ -39,7 +41,17 @@ class ChatRepositoryTest {
 
     @Test
     fun `getReplyMessage should return a non-empty string`() = runTest {
-        // TODO Задание 2: напишите юнит-тест
+        val replyText = "Hello"
+
+        `when`(chatApi.getReply())
+            .thenReturn(flowOf(replyText))
+
+        chatRepository.getReplyMessage().test {
+            assertEquals(replyText, awaitItem())
+            awaitComplete()
+        }
+
+        verify(chatApi, times(1)).getReply()
     }
 
     @Test
